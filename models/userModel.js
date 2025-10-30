@@ -1,36 +1,33 @@
-import db from "../config/db.js"; // connexion MySQL
+import db from "../config/db.js";
 
-const user = {
-  readAll: async () => {
-    const [rows] = await db.execute("SELECT * FROM users");
-    return [rows]; // on garde le même format que mysql2
-  },
-
-  readOne: async (id) => {
-    const [rows] = await db.execute("SELECT * FROM users WHERE id = ?", [id]);
-    return [rows];
-  },
-
-  insertOne: async ({ pseudo, email, password }) => {
-    const [result] = await db.execute(
-      "INSERT INTO users (pseudo, email, password) VALUES (?, ?, ?)",
-      [pseudo, email, password]
-    );
-    return [result];
-  },
-
-  updateOne: async (id, { pseudo, email, password }) => {
-    const [result] = await db.execute(
-      "UPDATE users SET pseudo = ?, email = ?, password = ? WHERE id = ?",
-      [pseudo, email, password, id]
-    );
-    return [result];
-  },
-
-  destroyOne: async (id) => {
-    const [result] = await db.execute("DELETE FROM users WHERE id = ?", [id]);
-    return [result];
-  },
+const readAll = () => {
+  return db.query("SELECT * FROM users");
 };
 
-export default user;
+const readOne = (id) => {
+  return db.query("SELECT * FROM users WHERE id = ?", [id]);
+};
+
+const insertOne = (user) => {
+  const { pseudo, email, password } = user;
+  return db.query(
+    "INSERT INTO users (pseudo, email, password) VALUES (?, ?, ?)",
+    [pseudo, email, password]
+  );
+};
+
+const updateOne = (id, user) => {
+  return db.query("UPDATE users SET ? WHERE id = ?", [user, id]);
+};
+
+const destroyOne = (id) => {
+  return db.query("DELETE FROM users WHERE id = ?", [id]);
+};
+
+export default {
+  readAll,
+  readOne,
+  insertOne,
+  updateOne,
+  destroyOne,
+};

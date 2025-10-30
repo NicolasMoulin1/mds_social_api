@@ -1,36 +1,33 @@
 import db from "../config/db.js";
 
-const Post = {
-  readAll: async () => {
-    const [rows] = await db.execute("SELECT * FROM posts");
-    return [rows];
-  },
-
-  readOne: async (id) => {
-    const [rows] = await db.execute("SELECT * FROM posts WHERE id = ?", [id]);
-    return [rows];
-  },
-
-  insertOne: async ({ content, user_id }) => {
-    const [result] = await db.execute(
-      "INSERT INTO posts (content, user_id) VALUES (?, ?)",
-      [content, user_id]
-    );
-    return [result];
-  },
-
-  updateOne: async (id, { content, user_id }) => {
-    const [result] = await db.execute(
-      "UPDATE posts SET content = ?, user_id = ? WHERE id = ?",
-      [content, user_id, id]
-    );
-    return [result];
-  },
-
-  destroyOne: async (id) => {
-    const [result] = await db.execute("DELETE FROM posts WHERE id = ?", [id]);
-    return [result];
-  },
+const readAll = () => {
+  return db.query("SELECT * FROM posts");
 };
 
-export default Post;
+const readOne = (id) => {
+  return db.query("SELECT * FROM posts WHERE id = ?", [id]);
+};
+
+const insertOne = (post) => {
+  const { content, id_user } = post;
+  return db.query("INSERT INTO posts (content, id_user) VALUES (?, ?)", [
+    content,
+    id_user,
+  ]);
+};
+
+const updateOne = (id, post) => {
+  return db.query("UPDATE posts SET ? WHERE id = ?", [post, id]);
+};
+
+const destroyOne = (id) => {
+  return db.query("DELETE FROM posts WHERE id = ?", [id]);
+};
+
+export default {
+  readAll,
+  readOne,
+  insertOne,
+  updateOne,
+  destroyOne,
+};

@@ -1,16 +1,17 @@
 import express from "express";
-import userRoutes from "./routes/userRoute.js";
-import postRoutes from "./routes/postRoute.js"; // si tu as aussi les posts
+import userRouter from "./routes/userRoutes.js";
+import postRouter from "./routes/postRoutes.js";
+import authRouter from "./routes/authRoutes.js";
 
 const app = express();
 app.use(express.json());
 
-// Routes
-app.use("/users", userRoutes);
-app.use("/posts", postRoutes); // facultatif si tu as les posts
-
-// Lancer le serveur
-const PORT = 3000;
-app.listen(PORT, () => {
-  console.log(`Server running at http://localhost:${PORT}`);
+app.get("/api", (req, res) => {
+  res.send("Bienvenue sur l’API MyDigitalSchool!");
 });
+
+app.use("/api", userRouter);
+app.use("/api", postRouter);
+app.use("/api", authRouter);
+
+app.listen(3000, () => console.log("Server running on http://localhost:3000"));

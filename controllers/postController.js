@@ -1,57 +1,70 @@
-import Post from "../models/postModel.js";
+import postModel from "../models/postModel.js";
 
-export const getAllPosts = async (req, res, next) => {
+const getAll = async ({ res }) => {
   try {
-    const [posts] = await Post.readAll();
+    const [posts] = await postModel.readAll();
     res.json(posts);
-  } catch (err) {
-    next(err);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json("Internal error server");
   }
 };
 
-export const getPostById = async (req, res, next) => {
+const getOne = async (req, res) => {
   try {
     const id = Number(req.params.id);
-    const [[post]] = await Post.readOne(id);
-    if (!post) return res.sendStatus(404);
-    res.json(post);
-  } catch (err) {
-    next(err);
+    const [[post]] = await postModel.readOne(id);
+    if (!post) res.sendStatus(404);
+    else res.json(post);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json("Internal error server");
   }
 };
 
-export const postPost = async (req, res, next) => {
+const createPost = async (req, res) => {
   try {
-    const { content, user_id } = req.body;
-    if (!content || !user_id)
-      return res.status(400).json("content and user_id are required");
-    const [result] = await Post.insertOne({ content, user_id });
-    const [[post]] = await Post.readOne(result.insertId);
+    const { content, id_user } = req.body;
+    if (!content || !id_user)
+      return res.status(400).json("all field is required");
+    const [result] = await postModel.insertOne(req.body);
+    const [[post]] = await postModel.readOne(result.insertId);
     res.status(201).json(post);
-  } catch (err) {
-    next(err);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json("Internal error server");
   }
 };
 
-export const updatePost = async (req, res, next) => {
+const updatePost = async (req, res) => {
   try {
-    const id = Number(req.params.id);
     const post = req.body;
-    const [result] = await Post.updateOne(id, post);
+    const id = Number(req.params.id);
+    const [result] = await postModel.updateOne(id, post);
     if (result.affectedRows > 0) res.sendStatus(204);
     else res.sendStatus(404);
-  } catch (err) {
-    next(err);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json("Internal error server");
   }
 };
 
-export const deletePost = async (req, res, next) => {
+const deletePost = async (req, res) => {
   try {
     const id = Number(req.params.id);
-    const [result] = await Post.destroyOne(id);
+    const [result] = await postModel.destroyOne(id);
     if (result.affectedRows > 0) res.sendStatus(204);
     else res.sendStatus(404);
-  } catch (err) {
-    next(err);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json("Internal error server");
   }
+};
+
+export default {
+  getAll,
+  getOne,
+  createPost,
+  updatePost,
+  deletePost,
 };

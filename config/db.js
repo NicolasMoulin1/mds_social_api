@@ -8,6 +8,5 @@ export const db = await mysql.createConnection({
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
 });
-console.log("✅ MySQL connected");
 
 export default db;
